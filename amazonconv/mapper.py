@@ -26,6 +26,8 @@ CHIAVE_CAMPO = {
     "sistema_taglie": "footwear_size#1.size_system",
     "numero_articoli": "number_of_items#1.value",
     "condizione": "condition_type#1.value",
+    "canale_evasione": "fulfillment_availability#1.fulfillment_channel_code",
+    "modello_spedizione": "merchant_shipping_group#1.value",
     "batterie": "batteries_required#1.value",
     "conformita_suola": "compliance_sole_material#1.value",
     "conformita_punta": "compliance_toe_style#1.value",
@@ -40,15 +42,17 @@ CHIAVE_CAMPO = {
     "conformita_altezza": "compliance_height_map#1.value",
 }
 
-# campi che il parent NON deve avere (sono specifici della variante / offerta)
+# campi che il parent NON deve avere (sono specifici della variante / offerta).
+# I sottocampi fissi di footwear_size (sistema, età, genere, classe, larghezza) restano anche sul parent:
+# Amazon li segnala come mancanti se assenti.
 SOLO_CHILD = {
     "amzn1.volt.ca.product_id_type", "amzn1.volt.ca.product_id_value",
     "child_parent_sku_relationship#1.parent_sku",
     "color#1.value", "color#1.standardized_values#1",
-    "footwear_size#1.size_system", "footwear_size#1.age_group", "footwear_size#1.gender",
-    "footwear_size#1.size_class", "footwear_size#1.width", "footwear_size#1.size",
+    "footwear_size#1.size",
     "condition_type#1.value", "list_price#1.value_with_tax",
-    "fulfillment_availability#1.quantity",
+    "fulfillment_availability#1.quantity", "fulfillment_availability#1.fulfillment_channel_code",
+    "merchant_shipping_group#1.value",
     "purchasable_offer#1.our_price#1.schedule#1.value_with_tax",
     "item_package_dimensions#1.length.value", "item_package_dimensions#1.length.unit",
     "item_package_dimensions#1.width.value", "item_package_dimensions#1.width.unit",
@@ -284,6 +288,8 @@ class Mapper:
         o["target_gender#1.value"] = self.lookup("genere_target", g, "target_gender#1.value", sku)
         o["age_range_description#1.value"] = self.lookup("fascia_eta", g, "age_range_description#1.value", sku)
         o["compliance_age_range#1.value"] = self.lookup("conformita_eta", g, "compliance_age_range#1.value", sku)
+        o["footwear_size#1.gender"] = self.lookup("genere_calzatura", g, "footwear_size#1.gender", sku)
+        o["footwear_size#1.age_group"] = self.lookup("eta_calzatura", g, "footwear_size#1.age_group", sku)
         o["toe_style#1.value"] = self.lookup("punta", r.get("shoe_tip_type", ""), "toe_style#1.value", sku)
         o["closure#1.type#1.value"] = self.lookup("chiusura", r.get("closure_type", ""), "closure#1.type#1.value", sku)
         o["compliance_shoes_securing_method#1.value"] = self.lookup(
@@ -328,9 +334,6 @@ class Mapper:
         o["color#1.value"] = r.get("color", "")
         o["color#1.standardized_values#1"] = self.lookup(
             "colore_mappa", r.get("color_normalized") or r.get("color", ""), "color#1.standardized_values#1", sku)
-        g = r.get("morphogender", "")
-        o["footwear_size#1.gender"] = self.lookup("genere_calzatura", g, "footwear_size#1.gender", sku)
-        o["footwear_size#1.age_group"] = self.lookup("eta_calzatura", g, "footwear_size#1.age_group", sku)
         o["footwear_size#1.size"] = r.get("size", "")
 
         o["list_price#1.value_with_tax"] = r.get("manufacturer_recommended_price", "")

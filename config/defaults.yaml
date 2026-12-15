@@ -29,6 +29,8 @@ campi:
   sistema_taglie: Sistema Taglie Calzature EU
   numero_articoli: 1
   condizione: Nuovo
+  canale_evasione: Gestito dal venditore (default)
+  modello_spedizione: Modello Amazon predefinito
   batterie: "No"
   conformita_suola: rubber
   conformita_punta: other
