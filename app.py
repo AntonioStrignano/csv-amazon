@@ -1,15 +1,15 @@
 """UI locale: trascina il file cliente, controlla l'anteprima, scarica il file Amazon."""
 import hashlib
+import json
 import subprocess
-from collections import Counter
 from datetime import datetime
 
 import pandas as pd
 import streamlit as st
 
 from amazonconv import TemplateAmazon, Mapper, leggi_cliente, scrivi_xlsm, scrivi_txt, carica_config
-from amazonconv.config import TEMPLATE_SHOES, CONFIG_DIR, ROOT
-from amazonconv.mapper import COLONNE_ANTEPRIMA
+from amazonconv.config import TEMPLATE_SHOES, CONFIG_DIR, ROOT, salva_correzioni
+from amazonconv.mapper import COLONNE_ANTEPRIMA, applica_correzioni, rivalida, valori_in_uso
 
 st.set_page_config(page_title="CSV → Amazon SHOES", page_icon="👟", layout="wide")
 
@@ -55,10 +55,13 @@ def converti(dati: bytes, nome: str, limite: int, _firma: str):
     """_firma entra nella chiave di cache: cambiando i YAML si riconverte."""
     cfg = carica_config()
     fc = leggi_cliente(dati, nome)
-    conv = Mapper(cfg, template()).converti(fc, limite or None)
-    xlsm = scrivi_xlsm(conv.righe, template()) if conv.righe else b""
-    txt = scrivi_txt(conv.righe, template()) if conv.righe else b""
-    return conv, xlsm, txt
+    return Mapper(cfg, template()).converti(fc, limite or None), cfg["defaults"]
+
+
+@st.cache_data(show_spinner="Genero il file…")
+def genera(_righe: list, chiave: str):
+    """chiave = hash di file+correzioni: _righe non entra nella cache key."""
+    return scrivi_xlsm(_righe, template()), scrivi_txt(_righe, template())
 
 
 def tabella(righe):
@@ -77,11 +80,22 @@ if not file:
     st.stop()
 
 dati = file.getvalue()
-conv, xlsm, txt = converti(dati, file.name, int(limite), firma_config())
+conv, defaults = converti(dati, file.name, int(limite), firma_config())
+
+# correzioni della sessione (oltre a quelle già in config/correzioni.yaml, applicate dal mapper)
+corr = st.session_state.setdefault("correzioni", {})
+if corr:
+    applica_correzioni(conv.righe, corr)
+    rivalida(conv, template(), defaults)
 
 errori = [a for a in conv.avvisi if a.livello == "errore"]
 avvisi = [a for a in conv.avvisi if a.livello == "avviso"]
 assunti = [a for a in conv.avvisi if a.livello == "assunto"]
+fuori_lista = [a for a in errori if a.valore]
+
+chiave_out = hashlib.sha1(dati + json.dumps(corr, sort_keys=True).encode() + firma_config().encode()
+                          + str(limite).encode()).hexdigest()
+xlsm, txt = genera(conv.righe, chiave_out) if conv.righe else (b"", b"")
 
 c1, c2, c3, c4, c5 = st.columns(5)
 c1.metric("Righe cliente", conv.n_righe_cliente)
@@ -104,7 +118,58 @@ if conv.righe:
     st.caption("Su Seller Central: Catalogo → Aggiungi prodotti tramite caricamento → Carica foglio di calcolo.")
 
 for a in errori:
+    if a.valore:
+        continue
     st.error(f"{a.messaggio}" + (f" — `{a.campo}`" if a.campo else "") + (f" — {a.sku}" if a.sku else ""))
+
+# ---------------------------------------------------------------- correzioni in blocco
+t = template()
+if fuori_lista:
+    st.subheader(f"Valori non accettati da Amazon ({len(fuori_lista)})")
+    st.caption("Scegli il sostituto: viene applicato a tutte le righe con quel valore.")
+    scelte = {}
+    for a in fuori_lista:
+        c = t.campo(a.campo)
+        col1, col2 = st.columns([3, 2])
+        col1.error(a.messaggio)
+        scelte[(a.campo, a.valore)] = col2.selectbox(
+            f"Sostituisci «{a.valore}» in {c.etichetta}", ["— scegli —"] + list(c.validi),
+            key=f"fix:{a.campo}:{a.valore}", label_visibility="collapsed",
+        )
+    b1, b2, _ = st.columns([1, 1, 3])
+    if b1.button("Applica correzioni", type="primary"):
+        for (campo, vecchio), nuovo in scelte.items():
+            if nuovo and not nuovo.startswith("—"):
+                corr.setdefault(campo, {})[vecchio] = nuovo
+        st.rerun()
+
+with st.expander("Sostituisci un valore in blocco (qualsiasi campo a lista chiusa)"):
+    in_uso = valori_in_uso(conv.righe, t)
+    if in_uso:
+        campo = st.selectbox("Campo", sorted(in_uso), format_func=lambda k: f"{t.campo(k).etichetta}  ·  {k}")
+        s1, s2, s3 = st.columns([2, 2, 1])
+        vecchio = s1.selectbox("Valore attuale", [f"{v}  ({n} righe)" for v, n in in_uso[campo].most_common()])
+        vecchio = vecchio.rsplit("  (", 1)[0]
+        nuovo = s2.selectbox("Nuovo valore", t.campo(campo).validi)
+        if s3.button("Applica", key="applica_generico"):
+            corr.setdefault(campo, {})[vecchio] = nuovo
+            st.rerun()
+
+if corr:
+    with st.container(border=True):
+        st.markdown("**Correzioni attive in questa sessione**")
+        for campo, mappa in corr.items():
+            for v, n in mappa.items():
+                st.markdown(f"- {t.campo(campo).etichetta}: «{v}» → **{n}**")
+        k1, k2, _ = st.columns([1, 1, 3])
+        if k1.button("Salva in config (permanente)"):
+            salva_correzioni(corr)
+            st.session_state["correzioni"] = {}
+            st.success("Salvate in config/correzioni.yaml: da ora si applicano sempre. Ricorda il commit.")
+            st.rerun()
+        if k2.button("Annulla correzioni"):
+            st.session_state["correzioni"] = {}
+            st.rerun()
 
 with st.expander(f"Rilevato nel file — {len(conv.categorie)} categorie, {len(conv.brand)} brand", expanded=True):
     r1, r2 = st.columns(2)
@@ -135,7 +200,6 @@ if conv.righe:
     with st.expander("Riga completa (tutti i campi compilati)"):
         sku = st.selectbox("SKU", [r["_sku"] for r in conv.righe])
         riga = next(r for r in conv.righe if r["_sku"] == sku)
-        t = template()
         st.dataframe(
             pd.DataFrame([{"Campo": t.campo(k).etichetta if t.campo(k) else k, "Tecnico": k, "Valore": v}
                           for k, v in riga.items() if not k.startswith("_") and v != ""]),

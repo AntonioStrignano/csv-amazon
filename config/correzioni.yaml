@@ -1,0 +1,5 @@
+# Sostituzioni di valore applicate dopo la conversione, su tutte le righe.
+# Scritte dal pulsante "Salva correzioni" nell'app, oppure a mano.
+#   campo_tecnico:
+#     "valore attuale": "valore nuovo"
+{}

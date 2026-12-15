@@ -1,0 +1,8 @@
+# Valori che Amazon accetta DAVVERO, quando il foglio "Valori validi" del template è sbagliato
+# o incompleto (si scopre dal report di elaborazione). Chiave = nome tecnico campo senza [..].
+# Questa lista sostituisce quella del template per la validazione e per le correzioni in blocco.
+
+footwear_size#1.width:
+  - Normale
+  - Stretta
+  - Larga

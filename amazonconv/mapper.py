@@ -85,6 +85,8 @@ class Avviso:
     messaggio: str
     campo: str = ""
     sku: str = ""
+    da_validator: bool = False
+    valore: str = ""      # per i "fuori lista": il valore incriminato, così la UI può proporre la correzione
 
 
 @dataclass
@@ -114,6 +116,39 @@ def _norm(s: str) -> str:
     return "".join(ch for ch in s if not unicodedata.combining(ch)).casefold().strip()
 
 
+def applica_correzioni(righe: list, correzioni: dict) -> int:
+    """correzioni: {campo_short: {vecchio: nuovo}}. Ritorna il numero di celle cambiate."""
+    n = 0
+    for campo, mappa in (correzioni or {}).items():
+        if not isinstance(mappa, dict):
+            continue
+        for r in righe:
+            v = r.get(campo)
+            if v not in (None, "") and str(v) in mappa:
+                r[campo] = str(mappa[str(v)])
+                n += 1
+    return n
+
+
+def rivalida(conv: "Conversione", t: TemplateAmazon, defaults: dict) -> None:
+    """Sostituisce gli avvisi del validator (mantiene quelli del mapper)."""
+    conv.avvisi = [a for a in conv.avvisi if not a.da_validator]
+    conv.avvisi.extend(validator.valida(conv.righe, t, defaults))
+
+
+def valori_in_uso(righe: list, t: TemplateAmazon) -> dict:
+    """{campo_short: Counter(valore)} per i soli campi a lista chiusa effettivamente usati."""
+    out = {}
+    for r in righe:
+        for k, v in r.items():
+            if k.startswith("_") or v in (None, ""):
+                continue
+            c = t.campo(k)
+            if c and c.lista_chiusa:
+                out.setdefault(k, Counter())[str(v)] += 1
+    return out
+
+
 def _cap(s: str) -> str:
     return s[:1].upper() + s[1:] if s else ""
 
@@ -122,6 +157,7 @@ class Mapper:
     def __init__(self, cfg: dict, template: TemplateAmazon):
         self.cfg = cfg
         self.t = template
+        self.t.applica_valori_amazon(cfg.get("valori_amazon", {}))
         self.d = cfg["defaults"]
         self.lk = cfg["lookup"]
         self.cat = cfg["categorie"]
@@ -243,7 +279,8 @@ class Mapper:
                 self.conv.righe.append(self._riga_child(r, parent_sku))
 
         self._avvisi_assunti()
-        self.conv.avvisi.extend(validator.valida(self.conv.righe, self.t, self.d))
+        applica_correzioni(self.conv.righe, self.cfg.get("correzioni", {}))
+        rivalida(self.conv, self.t, self.d)
         return self.conv
 
     # ------------------------------------------------------------ righe

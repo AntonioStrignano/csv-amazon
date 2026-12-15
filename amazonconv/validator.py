@@ -8,7 +8,10 @@ PARENT_ESENTI = {"amzn1.volt.ca.product_id_type", "amzn1.volt.ca.product_id_valu
 
 
 def valida(righe: list, t: TemplateAmazon, defaults: dict) -> list:
-    from .mapper import Avviso  # import tardivo per evitare ciclo
+    from .mapper import Avviso as _Avviso  # import tardivo per evitare ciclo
+
+    def Avviso(*a, **k):
+        return _Avviso(*a, da_validator=True, **k)
 
     avvisi = []
     lim = defaults.get("limiti", {})
@@ -41,7 +44,7 @@ def valida(righe: list, t: TemplateAmazon, defaults: dict) -> list:
                 campi_ignoti.add(k)
                 continue
             if c.lista_chiusa and str(v) not in c.validi:
-                fuori_lista[(c.etichetta, str(v))] += 1
+                fuori_lista[(c.short, c.etichetta, str(v))] += 1
 
         titolo = r.get("item_name#1.value", "")
         if lim.get("titolo_max") and len(titolo) > lim["titolo_max"]:
@@ -52,8 +55,8 @@ def valida(righe: list, t: TemplateAmazon, defaults: dict) -> list:
 
     for etichetta, n in obbligatori_vuoti.items():
         avvisi.append(Avviso("errore", f"campo obbligatorio «{etichetta}» vuoto in {n} righe", etichetta))
-    for (etichetta, v), n in fuori_lista.items():
-        avvisi.append(Avviso("avviso", f"«{v}» non è tra i valori ammessi per «{etichetta}» ({n} righe)", etichetta))
+    for (short, etichetta, v), n in fuori_lista.items():
+        avvisi.append(Avviso("errore", f"«{v}» non è tra i valori ammessi per «{etichetta}» ({n} righe)", short, valore=v))
     for k in sorted(campi_ignoti):
         avvisi.append(Avviso("errore", f"campo «{k}» non presente nel template Amazon: non verrà scritto", k))
     return avvisi

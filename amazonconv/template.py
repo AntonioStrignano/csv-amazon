@@ -106,6 +106,13 @@ class TemplateAmazon:
                 self.by_short[c.short] = c
 
     # ---- API
+    def applica_valori_amazon(self, override: dict) -> None:
+        """Sostituisce le liste del template con quelle verificate dal report Amazon."""
+        for chiave, vals in (override or {}).items():
+            c = self.campo(chiave)
+            if c and vals:
+                c.validi = [str(v) for v in vals]
+
     def campo(self, chiave: str):
         return self.by_short.get(chiave) or self.by_nome.get(chiave)
 
