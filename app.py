@@ -1,5 +1,6 @@
 """UI locale: trascina il file cliente, controlla l'anteprima, scarica il file Amazon."""
 import hashlib
+import subprocess
 from collections import Counter
 from datetime import datetime
 
@@ -7,7 +8,7 @@ import pandas as pd
 import streamlit as st
 
 from amazonconv import TemplateAmazon, Mapper, leggi_cliente, scrivi_xlsm, scrivi_txt, carica_config
-from amazonconv.config import TEMPLATE_SHOES
+from amazonconv.config import TEMPLATE_SHOES, CONFIG_DIR, ROOT
 from amazonconv.mapper import COLONNE_ANTEPRIMA
 
 st.set_page_config(page_title="CSV → Amazon SHOES", page_icon="👟", layout="wide")
@@ -34,8 +35,24 @@ def template():
     return TemplateAmazon(TEMPLATE_SHOES)
 
 
+def firma_config() -> str:
+    h = hashlib.sha1()
+    for p in sorted(CONFIG_DIR.glob("*.yaml")):
+        h.update(p.read_bytes())
+    return h.hexdigest()[:8]
+
+
+def versione() -> str:
+    try:
+        return subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True,
+                              text=True, timeout=3).stdout.strip() or "n/d"
+    except Exception:
+        return "n/d"
+
+
 @st.cache_data(show_spinner="Converto…")
-def converti(dati: bytes, nome: str, limite: int):
+def converti(dati: bytes, nome: str, limite: int, _firma: str):
+    """_firma entra nella chiave di cache: cambiando i YAML si riconverte."""
     cfg = carica_config()
     fc = leggi_cliente(dati, nome)
     conv = Mapper(cfg, template()).converti(fc, limite or None)
@@ -49,7 +66,7 @@ def tabella(righe):
 
 
 st.title("CSV cliente → file Amazon SHOES")
-st.caption(f"Template: `{TEMPLATE_SHOES.name}` · configurazione in `config/*.yaml`")
+st.caption(f"Template: `{TEMPLATE_SHOES.name}` · configurazione in `config/*.yaml` · versione `{versione()}` · config `{firma_config()}`")
 
 file = st.file_uploader("Trascina qui il file del cliente (.xlsx / .csv)", type=["xlsx", "xlsm", "csv"])
 test = st.toggle("Solo i primi modelli (caricamento di test Amazon, max 15 prodotti)", value=False)
@@ -60,7 +77,7 @@ if not file:
     st.stop()
 
 dati = file.getvalue()
-conv, xlsm, txt = converti(dati, file.name, int(limite))
+conv, xlsm, txt = converti(dati, file.name, int(limite), firma_config())
 
 errori = [a for a in conv.avvisi if a.livello == "errore"]
 avvisi = [a for a in conv.avvisi if a.livello == "avviso"]
