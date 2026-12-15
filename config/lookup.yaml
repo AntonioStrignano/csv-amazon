@@ -1,0 +1,133 @@
+# Traduzioni valore cliente -> valore Amazon.
+# Regola di ricerca: match esatto -> match senza maiuscole/accenti -> se il valore è già
+# nella lista Amazon del campo passa invariato -> altrimenti "_default" (se presente) + avviso.
+
+genere_target:            # morphogender -> Sesso a cui è destinato
+  Uomo: Maschio
+  Donna: Femmina
+  Unisex: Unisex
+  Bambino: Maschio
+  Bambina: Femmina
+  Bebè maschio: Maschio
+  Bebè femmina: Femmina
+  Altro: Unisex
+
+genere_calzatura:         # morphogender -> footwear_size.gender (solo Uomo/Donna)
+  Uomo: Uomo
+  Donna: Donna
+  Unisex: Uomo
+  Bambino: Uomo
+  Bambina: Donna
+  Bebè maschio: Uomo
+  Bebè femmina: Donna
+
+eta_calzatura:            # morphogender -> footwear_size.age_group
+  _default: Adulto
+  Uomo: Adulto
+  Donna: Adulto
+  Unisex: Adulto
+  Altro: Adulto
+  Bambino: Bambino Piccolo (2-5 anni)
+  Bambina: Bambino Piccolo (2-5 anni)
+  Bebè maschio: Neonato
+  Bebè femmina: Neonato
+
+fascia_eta:               # morphogender -> Descrizione della fascia di età
+  _default: Adulto
+  Uomo: Adulto
+  Donna: Adulto
+  Unisex: Adulto
+  Altro: Adulto
+  Bambino: Ragazzo
+  Bambina: Ragazzo
+  Bebè maschio: Bebè
+  Bebè femmina: Bebè
+
+conformita_eta:           # morphogender -> compliance_age_range
+  Uomo: men
+  Donna: women
+  Unisex: men
+  Bambino: boy
+  Bambina: girl
+  Bebè maschio: baby_or_infant
+  Bebè femmina: baby_or_infant
+
+genere_testo:             # morphogender -> parola nei testi generati
+  Uomo: da uomo
+  Donna: da donna
+  Unisex: unisex
+  Bambino: da bambino
+  Bambina: da bambina
+
+colore_mappa:             # color_normalized -> Mappa dei colori Amazon (21 valori)
+  Cachi: Verde
+  Khaki: Verde
+  Navy: Blu
+  Taupe: Beige
+  Dorato: Oro
+  Argentato: Argento
+  Multicolore: Multicolore
+  Trasparente: Chiaro
+
+chiusura:                 # closure_type -> Tipo di chiusura
+  Con Lacci: Stringata
+  Con zip: Cerniera
+  Da infilare: Pull on
+  A strappo: A strappo
+  Con Ganci: Fibbia
+  Fibbia: Fibbia
+  Elastico: Pull on
+  Senza chiusura: Pull on
+
+chiusura_conformita:      # closure_type -> compliance_shoes_securing_method
+  Con Lacci: Con lacci
+  Con zip: Cerniera
+  Da infilare: Slip-On
+  A strappo: Gancio e asola
+  Con Ganci: Fibbia
+  Fibbia: Fibbia
+  Elastico: Slip-On
+  Senza chiusura: Slip-On
+
+punta:                    # shoe_tip_type -> Stile della punta
+  Punta rotonda: Punta rotonda
+  Punta quadrata: Punta quadrata
+  Punta aperta: Punta aperta
+  Punta appuntita: A punta
+  Altro Tipo: ""
+
+materiale_esterno:        # composition -> Materiale esterno
+  Pelle Sintetica: Pelle sintetica
+  Ecopelle: Pelle sintetica
+  Pelle: Pelle
+  Vera pelle: Pelle
+  Camoscio: Pelle scamosciata
+  Pelle scamosciata: Pelle scamosciata
+  Nabuk: Nubuk
+  Tessuto: Tela
+  Tela: Tela
+  Cotone: Tela
+  Nylon: Sintetico
+  Poliestere: Sintetico
+  Gomma: Gomma
+  PVC: Polivinilcloruro (PVC)
+  PU: Poliuretano (PU)
+  Vernice: Vernice
+
+conformita_tomaia:        # composition -> compliance_upper_material
+  _default: other
+  Pelle Sintetica: synthetic_faux_leather
+  Ecopelle: synthetic_faux_leather
+  Pelle: animal_leather
+  Vera pelle: animal_leather
+  Camoscio: animal_leather
+  Pelle scamosciata: animal_leather
+  Nabuk: animal_leather
+  Tessuto: textile
+  Tela: textile
+  Cotone: textile
+  Nylon: textile
+  Poliestere: textile
+  Gomma: rubber
+  PVC: polyvinyl_chloride
+  PU: polyurethane

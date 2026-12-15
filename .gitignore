@@ -1,9 +1,20 @@
 .DS_Store
-output/*
-!output/.gitkeep
-input/*
-!input/.gitkeep
 __pycache__/
 .venv/
 .env
 node_modules/
+
+# dati del cliente: mai su git
+input/*
+!input/.gitkeep
+output/*
+!output/.gitkeep
+template/*
+!template/.gitkeep
+!template/SHOES.xlsm
+docs/inspect_*.md
+docs/cliente_campi.md
+docs/02_dati_cliente.md
+
+# segreti locali (password app)
+.streamlit/secrets.toml

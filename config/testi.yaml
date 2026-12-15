@@ -1,0 +1,21 @@
+# Testi generati. Ogni frase/bullet è scritto solo se TUTTI i suoi segnaposto hanno un valore.
+# Segnaposto disponibili:
+#   {name} {brand} {modello} {colore} {taglia}
+#   {categoria}  foglia categoria in minuscolo        es. sneakers
+#   {genere}     da lookup genere_testo                es. da uomo
+#   {composizione} {chiusura} {punta}  valore cliente in minuscolo   es. pelle sintetica / con lacci / punta rotonda
+#   {Categoria} {Composizione} {Chiusura} {Punta}  stessi con iniziale maiuscola
+
+descrizione:
+  - "{name}."
+  - "{Categoria} {genere} {brand} con tomaia in {composizione}, chiusura {chiusura} e {punta}."
+  - "Modello {modello} nel colore {colore}."
+
+bullet:
+  - "Tomaia in {composizione}"
+  - "Chiusura {chiusura}"
+  - "{Punta}"
+  - "{Categoria} {genere} {brand}"
+  - "Colore {colore}, modello {modello}"
+
+keyword: "{categoria} {genere} {brand} {colore}"

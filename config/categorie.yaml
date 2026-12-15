@@ -1,0 +1,95 @@
+# Profili per categoria. Chiave = foglia della categoria cliente, MAIUSCOLA, senza [id]
+# (es. "ACCESSORI MODA > SCARPE > SCARPE > SNEAKERS [11526]" -> SNEAKERS).
+# "_generico" si applica a ogni categoria scarpe; il profilo specifico sovrascrive.
+# Valori ammessi: vedi docs/01_template_amazon.md §4 o docs/amazon_campi.md.
+# browse_node: chiave = genere cliente (morphogender). Stringa esatta della tendina Amazon.
+
+_generico:
+  stile: Scarpa bassa
+  tipo_scarpa: ""
+  altezza_collo: A collo basso
+  altezza_asta: Alla caviglia
+  tipo_tacco: Senza tacco
+  conformita_tipo_scarpa: walking_shoe
+  browse_node: {}
+
+SNEAKERS:
+  stile: Sneaker
+  tipo_scarpa: Scarpa da ginnastica
+  conformita_tipo_scarpa: gym_shoe
+  browse_node:
+    Uomo: "Moda > Uomo > Scarpe > Sneaker e scarpe sportive > Scarpe sportive (700704031)"
+    Donna: "Moda > Donna > Scarpe > Sneaker e scarpe sportive > Sneaker casual (700832031)"
+    Bambino: "Moda > Bambini e ragazzi > Scarpe > Sneaker e scarpe sportive > Scarpe sportive (700583031)"
+    Bambina: "Moda > Bambine e ragazze > Scarpe > Sneaker e scarpe sportive (17512654031)"
+
+STIVALETTI:
+  stile: Scarpa bassa            # nessun valore "stivaletto" nella lista Amazon
+  altezza_collo: A collo alto
+  altezza_asta: Alla caviglia
+
+STIVALI AL GINOCCHIO:
+  stile: Scarpa bassa
+  altezza_collo: A collo alto
+  altezza_asta: Al ginocchio
+
+MOCASSINI:
+  stile: Mocassino loafer
+  tipo_scarpa: Mocassino (loafer)
+  browse_node:
+    Donna: "Moda > Donna > Scarpe > Scarpe basse > Loafer e mocassini (700822031)"
+
+MOCASSINI DA BARCA:
+  stile: Scarpa da barca
+  tipo_scarpa: Mocassino (boat_shoe)
+  browse_node:
+    Uomo: "Moda > Uomo > Scarpe > Scarpe da barca (700750031)"
+
+DERBY - OXFORD:
+  stile: Derby
+  tipo_scarpa: Oxford
+
+BALLERINE:
+  stile: Scarpa bassa
+  tipo_scarpa: Ballerine
+  browse_node:
+    Donna: "Moda > Donna > Scarpe > Scarpe basse > Ballerine (700813031)"
+
+DÉCOLLETÉ:
+  stile: Scarpa décolléte
+  tipo_scarpa: Décolleté
+  tipo_tacco: Tacco a blocco
+  browse_node:
+    Donna: "Moda > Donna > Scarpe > Scarpe col tacco (700826031)"
+
+MARY JANE:
+  stile: Mary Jane
+  tipo_spalline: Alla caviglia
+
+ESPADRILLAS:
+  stile: Espadrillas
+  tipo_scarpa: Espadrillas
+
+SANDALI:
+  stile: Scarpa con cinturino posteriore
+  conformita_punta: Punta aperta
+
+INFRADITO:
+  stile: Ciabatta
+  tipo_scarpa: Ciabatte
+  tipo_spalline: Infradito
+  conformita_punta: Punta aperta
+
+ZOCCOLI - SABOT:
+  stile: Zoccolo
+  tipo_scarpa: Zoccoli
+  browse_node:
+    Donna: "Moda > Donna > Scarpe > Zoccoli e sabot > Zoccoli (17303033031)"
+
+PANTOFOLE:
+  stile: Ciabatta
+  tipo_scarpa: Ciabatte
+
+SLIPPER:
+  stile: Ciabatta
+  tipo_scarpa: Ciabatte

@@ -1,0 +1,43 @@
+# Default globali. Le chiavi in "campi" vanno dritte nel campo Amazon indicato in amazonconv/mapper.py
+# (CHIAVE_CAMPO). Il profilo di categoria (categorie.yaml) può sovrascriverle.
+
+struttura:
+  parent_per: modello_base        # modello_base = AMU2D1005 raggruppa tutti i colori | modello_colore = AMU2D1005-BEIGE
+  suffisso_sku_parent: "-P"
+  tema_variazione: FORMATO/COLORE # con parent_per=modello_colore usare FORMATO
+  tipo_id_prodotto: EAN
+  includi_stock_zero: true
+  produttore: ""                  # vuoto = usa il brand della riga
+
+collo:                            # ASSUNTO: dimensioni scatola scarpe standard
+  lunghezza: 33
+  larghezza: 22
+  altezza: 12
+  unita: Centimetri
+  peso: 1.2
+  unita_peso: Chilogrammi
+
+campi:
+  paese_origine: Cina             # ASSUNTO (precompilato da Amazon nel template)
+  lifestyle: Casual
+  fascia_eta: Adulto
+  resistenza_acqua: Non resistente all'acqua
+  materiale_suola: Gomma sintetica
+  materiale_interno: Sintetico
+  larghezza_calzatura: Media
+  classe_misura: Numero
+  sistema_taglie: Sistema Taglie Calzature EU
+  numero_articoli: 1
+  condizione: Nuovo
+  batterie: "No"
+  conformita_suola: rubber
+  conformita_punta: other
+  stagione: Autunno
+
+soletta:
+  soglia_taglia: 37               # taglia <= soglia -> "Entro 24CM", altrimenti "Oltre 24 CM"
+
+limiti:
+  titolo_max: 200
+  bullet_max: 500
+  descrizione_max: 2000
