@@ -24,7 +24,7 @@ campi:
   resistenza_acqua: Non resistente all'acqua
   materiale_suola: Gomma sintetica
   materiale_interno: Sintetico
-  larghezza_calzatura: Media    # Amazon rifiuta "Media" anche se il template la elenca
+  larghezza_calzatura: Normale    # Amazon rifiuta "Media" anche se il template la elenca
   classe_misura: Numero
   sistema_taglie: Sistema Taglie Calzature EU
   numero_articoli: 1

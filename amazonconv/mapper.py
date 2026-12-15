@@ -43,13 +43,14 @@ CHIAVE_CAMPO = {
 }
 
 # campi che il parent NON deve avere (sono specifici della variante / offerta).
-# I sottocampi fissi di footwear_size (sistema, età, genere, classe, larghezza) restano anche sul parent:
-# Amazon li segnala come mancanti se assenti.
+# Tutto il blocco footwear_size va solo sui child: Amazon rifiuta il parent se ha
+# sistema/classe/larghezza senza size (errore 99022).
 SOLO_CHILD = {
     "amzn1.volt.ca.product_id_type", "amzn1.volt.ca.product_id_value",
     "child_parent_sku_relationship#1.parent_sku",
     "color#1.value", "color#1.standardized_values#1",
-    "footwear_size#1.size",
+    "footwear_size#1.size_system", "footwear_size#1.age_group", "footwear_size#1.gender",
+    "footwear_size#1.size_class", "footwear_size#1.width", "footwear_size#1.size",
     "condition_type#1.value", "list_price#1.value_with_tax",
     "fulfillment_availability#1.quantity", "fulfillment_availability#1.fulfillment_channel_code",
     "merchant_shipping_group#1.value",
