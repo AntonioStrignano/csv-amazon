@@ -72,6 +72,9 @@ class EbayConversionTest(unittest.TestCase):
         self.assertEqual(data[0]["RelationshipDetails"],
                          "Colore=Nero;Rosso|Numero di scarpa EU=40;41")
         self.assertEqual(data[0]["*Category"], "15709")
+        self.assertEqual(data[0]["ShippingProfileName"], "Spedizione")
+        self.assertEqual(data[0]["ReturnProfileName"], "Resi")
+        self.assertEqual(data[0]["PaymentProfileName"], "Pagamento")
         self.assertEqual([r["Relationship"] for r in data[1:]], ["Variation", "Variation"])
         self.assertEqual([r["P:EAN"] for r in data[1:]], ["0123456789012"] * 2)
         self.assertEqual(data[1]["PicURL"], "Nero=https://example.org/Nero.jpg")
@@ -209,10 +212,20 @@ class EbayConversionTest(unittest.TestCase):
                  "EUResponsiblePerson")
         self.assertEqual(carica_profilo_ebay(serializza_profilo_ebay(ricaricato)), ricaricato)
         self.assertEqual(ricaricato["impostazioni"]["luogo"], "Barletta")
-        self.assertEqual(ricaricato["impostazioni"]["profilo_spedizione"], "AMAZING SHOES")
+        for campo in ("profilo_spedizione", "profilo_reso", "profilo_pagamento"):
+            self.assertEqual(ricaricato["impostazioni"][campo], "amazingshoes")
         self.assertEqual(ricaricato["anagrafiche"]["responsabile"]["Responsible Person 1"],
                          "FOCUS INTERNATIONAL SRL")
         self.assertEqual(ricaricato["anagrafiche"]["produttore"]["Manufacturer Name"], "")
+
+    def test_profilo_json_conserva_nomi_regole_personalizzati(self):
+        profilo = profilo_ebay_predefinito()
+        nomi = {"profilo_spedizione": "Spedizione standard", "profilo_reso": "Resi 14 giorni",
+                "profilo_pagamento": "eBay Payments:Immediate pay"}
+        profilo["impostazioni"].update(nomi)
+        ricaricato = carica_profilo_ebay(serializza_profilo_ebay(profilo))
+        for campo, valore in nomi.items():
+            self.assertEqual(ricaricato["impostazioni"][campo], valore)
 
     def test_profilo_json_rifiuta_versione_non_supportata(self):
         with self.assertRaisesRegex(ValueError, "Versione profilo"):

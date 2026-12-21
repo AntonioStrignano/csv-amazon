@@ -105,9 +105,9 @@ def profilo_ebay_predefinito() -> dict:
             "luogo": "Barletta",
             "condition_id": "1000",
             "tempo_spedizione": "2",
-            "profilo_spedizione": "AMAZING SHOES",
-            "profilo_reso": "AMAZING SHOES",
-            "profilo_pagamento": "AMAZING SHOES",
+            "profilo_spedizione": "amazingshoes",
+            "profilo_reso": "amazingshoes",
+            "profilo_pagamento": "amazingshoes",
         },
         "scelte_categoria": {
             f"{categoria}|{genere}": {

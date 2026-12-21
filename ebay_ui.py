@@ -59,7 +59,6 @@ def mostra():
     firma_profilo = hashlib.sha256(serializza_profilo_ebay(profilo)).hexdigest()[:12]
 
     st.subheader("Impostazioni eBay")
-    st.caption("I nomi dei profili devono corrispondere esattamente a quelli configurati su eBay.")
     c1, c2, c3 = st.columns(3)
     luogo = c1.text_input("Luogo dell'oggetto", value=profilo["impostazioni"]["luogo"],
                           key=f"ebay_luogo:{firma_profilo}")
@@ -69,12 +68,14 @@ def mostra():
     spedizione_giorni = c3.text_input(
         "Tempo massimo di spedizione (giorni)", value=profilo["impostazioni"]["tempo_spedizione"],
         key=f"ebay_giorni:{firma_profilo}")
+    st.subheader("Regole di vendita eBay")
+    st.caption("Incolla i nomi completi delle regole configurate nell'account eBay, non il nome del negozio.")
     c1, c2, c3 = st.columns(3)
-    spedizione = c1.text_input("Nome profilo spedizione", value=profilo["impostazioni"]["profilo_spedizione"],
+    spedizione = c1.text_input("Nome regola spedizione", value=profilo["impostazioni"]["profilo_spedizione"],
                                key=f"ebay_spedizione:{firma_profilo}")
-    reso = c2.text_input("Nome profilo reso", value=profilo["impostazioni"]["profilo_reso"],
+    reso = c2.text_input("Nome regola restituzione", value=profilo["impostazioni"]["profilo_reso"],
                          key=f"ebay_reso:{firma_profilo}")
-    pagamento = c3.text_input("Nome profilo pagamento", value=profilo["impostazioni"]["profilo_pagamento"],
+    pagamento = c3.text_input("Nome regola pagamento", value=profilo["impostazioni"]["profilo_pagamento"],
                               key=f"ebay_pagamento:{firma_profilo}")
     impostazioni = Impostazioni(luogo, condizione, spedizione_giorni, spedizione, reso, pagamento)
 

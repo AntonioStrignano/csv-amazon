@@ -7,13 +7,14 @@
 | Luogo | Barletta | `*Location` |
 | Condizione | Nuovo | `*ConditionID=1000` come valore predefinito da verificare nel report eBay; i template non documentano gli ID validi |
 | Preparazione | 2 giorni | `*DispatchTimeMax` |
-| Profilo spedizione | AMAZING SHOES | `ShippingProfileName` |
-| Profilo reso | AMAZING SHOES | `ReturnProfileName` |
-| Profilo pagamento | AMAZING SHOES | `PaymentProfileName` |
+| Profilo spedizione | `amazingshoes`, da verificare | `ShippingProfileName` |
+| Profilo reso | `amazingshoes`, da verificare | `ReturnProfileName` |
+| Profilo pagamento | `amazingshoes`, da verificare | `PaymentProfileName` |
 | Persona responsabile/importatore | FOCUS INTERNATIONAL SRL | campi `Responsible Person 1 ...`; `Responsible Person 1 Type=EUResponsiblePerson`, valore supportato dalla specifica Trading API eBay |
 | Produttore | Fabbriche diverse, non identificate | lasciare vuoti i campi `Manufacturer ...`; non assumere che FOCUS sia il produttore |
 
 Il profilo eBay è un JSON di versione 1, importabile e scaricabile dall'app; non viene salvato in un database. Comprende le impostazioni sopra, le scelte categoria/Stile/Tipo e le anagrafiche inserite. Non contiene credenziali.
+I nomi delle tre regole vanno copiati integralmente dal gestore delle regole di vendita eBay; il nome del negozio non è necessariamente il nome di una regola.
 
 ## Mapping dei campi
 
