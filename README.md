@@ -4,10 +4,30 @@ Traduzione file cliente -> template Amazon SHOES (flat file per Seller Central).
 
 ## Uso
 
-Doppio click su `avvia.command` → si apre il browser → trascina il file del cliente → **Scarica file Amazon (.xlsm)**.
+Doppio click su `avvia.command` → si apre il browser → scegli **Amazon** o **eBay** nella barra laterale → trascina il file del cliente.
+
+Per Amazon: **Scarica file Amazon (.xlsm)**.
 Poi su Seller Central: Catalogo → Aggiungi prodotti tramite caricamento → Carica foglio di calcolo.
 
 Da terminale: `.venv/bin/python convert.py <file cliente> [--limit N]` → scrive in `output/`.
+
+### eBay: nuove inserzioni
+
+Seleziona **eBay** e carica il file cliente. La configurazione iniziale usa i dati confermati (luogo Barletta, articoli nuovi, 2 giorni e profili `AMAZING SHOES`) e può essere modificata nell'app. Puoi caricare un tuo profilo JSON e scaricarlo aggiornato: non viene salvato in un database; contiene impostazioni e anagrafiche, quindi tienilo fuori da Git. Per ogni categoria cliente e genere, controlla la categoria proposta e i valori **Stile** e **Tipo**; restano modificabili e vengono salvati nel JSON. I dati cliente possono essere corretti nell'app senza modificare il file originale. Gli articoli con dati mancanti o incoerenti vengono segnalati ed esclusi dal CSV.
+
+I modelli vengono raggruppati usando la parte del codice cliente prima del primo trattino, con taglia e colore come varianti. In modalità **Prova di un solo modello**, seleziona un parent: il CSV contiene tutte le sue varianti disponibili e non gli altri parent. La modalità completa resta separata. Controlla nell'anteprima i codici associati al modello. Le varianti con quantità zero vengono escluse e riportate separatamente. L'app non aggiorna le inserzioni esistenti, non carica file su eBay e non sincronizza le giacenze: lo stock proviene dall'Excel e può essere già cambiato sugli altri canali.
+
+Il CSV usa l'azione `Add`: **l'importazione manuale può pubblicare le inserzioni**. Verifica il CSV di prova e il report eBay, in particolare EAN e immagini per variante. I template non hanno `P:EAN` nelle intestazioni; il codice lo aggiunge e la sua accettazione non è verificata. I dati di FOCUS INTERNATIONAL SRL sono configurati come importatore/persona responsabile; i produttori variano e non sono identificati, quindi i relativi campi restano vuoti. Verifica sul report eBay gli obblighi di conformità prima del caricamento completo. La categoria sneakers riporta inoltre nel template `Tipo=Scarpa col tacco`; l'app propone `Sneaker`, valore modificabile da confermare nel report.
+
+I modelli scaricati dall'utente, esclusi da Git, devono trovarsi in `template/ebay/`:
+
+1. `eBay-category-listing-template-dic-18-2026-12-6-50.csv` — donna: pantofole, sandali, scarpe basse, col tacco, comfort.
+2. `eBay-category-listing-template-dic-18-2026-12-7-45.csv` — donna: ginnastica, stivali; uomo: ginnastica, stivali, casual.
+3. `eBay-category-listing-template-dic-18-2026-12-8-17.csv` — uomo: pantofole, sandali e scarpe da mare, scarpe classiche.
+
+Il file cliente d'esempio utilizza categorie del secondo modello; file futuri possono richiedere più modelli. Una categoria non riconosciuta richiede una scelta esplicita, senza assegnazioni automatiche arbitrarie.
+
+Documentazione eBay: [docs/ebay_template.md](docs/ebay_template.md) descrive template e aspetti richiesti; [docs/ebay_mapping_e_piano.md](docs/ebay_mapping_e_piano.md) riporta mapping, profilo JSON e verifiche.
 
 ## Configurazione (`config/`)
 

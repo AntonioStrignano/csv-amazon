@@ -29,6 +29,12 @@ def accesso():
 
 accesso()
 
+destinazione = st.sidebar.radio("Destinazione", ["Amazon", "eBay"])
+if destinazione == "eBay":
+    from ebay_ui import mostra
+    mostra()
+    st.stop()
+
 
 @st.cache_resource(show_spinner="Leggo il template Amazon…")
 def template():
