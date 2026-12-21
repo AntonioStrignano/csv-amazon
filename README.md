@@ -19,7 +19,7 @@ I modelli vengono raggruppati usando la parte del codice cliente prima del primo
 
 Il CSV usa l'azione `Add`: **l'importazione manuale può pubblicare le inserzioni**. Verifica il CSV di prova e il report eBay, in particolare EAN e immagini per variante. I template non hanno `P:EAN` nelle intestazioni; il codice lo aggiunge e la sua accettazione non è verificata. I dati di FOCUS INTERNATIONAL SRL sono configurati come importatore/persona responsabile; i produttori variano e non sono identificati, quindi i relativi campi restano vuoti. Verifica sul report eBay gli obblighi di conformità prima del caricamento completo. La categoria sneakers riporta inoltre nel template `Tipo=Scarpa col tacco`; l'app propone `Sneaker`, valore modificabile da confermare nel report.
 
-I modelli scaricati dall'utente, esclusi da Git, devono trovarsi in `template/ebay/`:
+I template eBay originali restano locali ed esclusi da Git. In locale il convertitore li usa se presenti in `template/ebay/`; sul deploy usa `config/ebay_templates.json`, una copia compatta e versionata delle sole intestazioni e degli ID categoria necessari a generare i CSV. I tre file sorgente sono:
 
 1. `eBay-category-listing-template-dic-18-2026-12-6-50.csv` — donna: pantofole, sandali, scarpe basse, col tacco, comfort.
 2. `eBay-category-listing-template-dic-18-2026-12-7-45.csv` — donna: ginnastica, stivali; uomo: ginnastica, stivali, casual.

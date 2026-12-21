@@ -14,6 +14,8 @@ I file sono CSV delimitati da punto e virgola, codificati UTF-8 con BOM. La prim
 
 La prima intestazione è `*Action(SiteID=Italy|Country=IT|Currency=EUR|Version=1193|CC=UTF-8)`. Il prefisso `*` contrassegna campi richiesti nel formato del template; `C:` identifica un aspetto specifico della categoria. Gli aspetti richiesti cambiano in base all'ID categoria.
 
+I CSV originali sono locali ed esclusi da Git. In locale il convertitore li legge direttamente; sul deploy usa `config/ebay_templates.json`, uno schema compatto con le righe di intestazione e gli ID categoria necessari a generare i file. Lo schema non include le lunghe liste di valori consigliati riportate più avanti in questa guida.
+
 ## Aspetti richiesti per categoria
 
 | ID | Categoria | Aspetti richiesti |

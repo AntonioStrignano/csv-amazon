@@ -13,6 +13,7 @@ from amazonconv.reader_cliente import FileCliente, foglia_categoria
 
 
 TEMPLATE_DIR = Path(__file__).resolve().parent / "template" / "ebay"
+SCHEMA_TEMPLATE = Path(__file__).resolve().parent / "config" / "ebay_templates.json"
 MODELLI = {
     1: "eBay-category-listing-template-dic-18-2026-12-6-50.csv",
     2: "eBay-category-listing-template-dic-18-2026-12-7-45.csv",
@@ -246,16 +247,30 @@ def _immagini(riga: dict) -> list:
 
 def _template(numero: int, directory: Path) -> tuple:
     path = directory / MODELLI[numero]
-    with path.open(encoding="utf-8-sig", newline="") as f:
-        reader = csv.reader(f, delimiter=";")
-        info = next(reader)
-        intestazioni = next(reader)
-        categorie = set()
-        for riga in reader:
-            for cella in riga:
-                match = re.search(r">>> For categoryId:\s*(\d+)", cella)
-                if match:
-                    categorie.add(match.group(1))
+    if path.is_file():
+        with path.open(encoding="utf-8-sig", newline="") as f:
+            reader = csv.reader(f, delimiter=";")
+            info = next(reader)
+            intestazioni = next(reader)
+            categorie = set()
+            for riga in reader:
+                for cella in riga:
+                    match = re.search(r">>> For categoryId:\s*(\d+)", cella)
+                    if match:
+                        categorie.add(match.group(1))
+    else:
+        try:
+            schema = json.loads(SCHEMA_TEMPLATE.read_text(encoding="utf-8"))
+            if schema.get("schema_version") != 1:
+                raise ValueError("versione schema non supportata")
+            modello = schema["templates"][str(numero)]
+            info = modello["info"]
+            intestazioni = modello["headers"]
+            categorie = set(modello["categories"])
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            raise ValueError(
+                f"Template eBay {numero} assente e schema compatto non disponibile o non valido."
+            ) from exc
     if not info or info[0] != "Info" or not intestazioni or not intestazioni[0].startswith("*Action("):
         raise ValueError(f"Formato del modello eBay non riconosciuto: {path.name}")
     intestazioni = [x.strip() for x in intestazioni]

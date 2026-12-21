@@ -121,6 +121,26 @@ class EbayConversionTest(unittest.TestCase):
         self.assertEqual(set(risultato.file), {1, 2, 3})
         self.assertEqual(risultato.errori, [])
 
+    def test_schema_compatto_funzione_senza_template_raw(self):
+        righe = []
+        scelte = {}
+        for i, (categoria, genere, id_ebay) in enumerate((
+            ("PANTOFOLE", "Donna", "11632"),
+            ("SNEAKERS", "Uomo", "15709"),
+            ("PANTOFOLE", "Uomo", "11505"),
+        )):
+            riga = prodotto(f"F{i}-NERO-40", f"F{i}-NERO")
+            riga.update(category=f"SCARPE > {categoria} [1]", morphogender=genere)
+            righe.append(riga)
+            scelte[(categoria, genere)] = SceltaCategoria(id_ebay, "Stile", "Tipo")
+
+        directory_vuota = self.directory / "senza-template"
+        directory_vuota.mkdir()
+        cliente = FileCliente(righe, list(CHIAVI_RICHIESTE), {})
+        risultato = converti_ebay(cliente, self.impostazioni, scelte, directory_vuota)
+        self.assertEqual(risultato.errori, [])
+        self.assertEqual(set(risultato.file), {1, 2, 3})
+
     def test_tutte_le_varianti_esaurite_non_generano_file(self):
         risultato = self.converti([prodotto(stock="0")])
         self.assertFalse(risultato.file)
