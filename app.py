@@ -1,15 +1,15 @@
 """UI locale: trascina il file cliente, controlla l'anteprima, scarica il file Amazon."""
 import hashlib
 import json
-import subprocess
 from datetime import datetime
 
 import pandas as pd
 import streamlit as st
 
 from amazonconv import TemplateAmazon, Mapper, leggi_cliente, scrivi_xlsm, scrivi_txt, carica_config
-from amazonconv.config import TEMPLATE_SHOES, CONFIG_DIR, ROOT, salva_correzioni
+from amazonconv.config import TEMPLATE_SHOES, CONFIG_DIR, salva_correzioni
 from amazonconv.mapper import COLONNE_ANTEPRIMA, applica_correzioni, rivalida, valori_in_uso
+from amazonconv.versione import versione_commit
 
 st.set_page_config(page_title="CSV → Amazon SHOES", page_icon="👟", layout="wide")
 
@@ -30,6 +30,7 @@ def accesso():
 accesso()
 
 destinazione = st.sidebar.radio("Destinazione", ["Amazon", "eBay"])
+st.sidebar.caption(f"Commit caricato: {versione_commit()}")
 if destinazione == "eBay":
     from ebay_ui import mostra
     mostra()
@@ -46,14 +47,6 @@ def firma_config() -> str:
     for p in sorted(CONFIG_DIR.glob("*.yaml")):
         h.update(p.read_bytes())
     return h.hexdigest()[:8]
-
-
-def versione() -> str:
-    try:
-        return subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True,
-                              text=True, timeout=3).stdout.strip() or "n/d"
-    except Exception:
-        return "n/d"
 
 
 @st.cache_data(show_spinner="Converto…")
@@ -75,7 +68,7 @@ def tabella(righe):
 
 
 st.title("CSV cliente → file Amazon SHOES")
-st.caption(f"Template: `{TEMPLATE_SHOES.name}` · configurazione in `config/*.yaml` · versione `{versione()}` · config `{firma_config()}`")
+st.caption(f"Template: `{TEMPLATE_SHOES.name}` · configurazione in `config/*.yaml` · config `{firma_config()}`")
 
 file = st.file_uploader("Trascina qui il file del cliente (.xlsx / .csv)", type=["xlsx", "xlsm", "csv"])
 test = st.toggle("Solo i primi modelli (caricamento di test Amazon, max 15 prodotti)", value=False)
