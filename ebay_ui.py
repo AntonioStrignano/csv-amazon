@@ -9,7 +9,8 @@ import streamlit as st
 from amazonconv.reader_cliente import leggi_cliente
 from ebayconv import (
     CATEGORIE, CHIAVI_RICHIESTE, DATI_PRODUTTORE, DATI_RESPONSABILE, SUGGERIMENTI,
-    SUGGERIMENTI_STILE_TIPO, Impostazioni, SceltaCategoria, carica_profilo_ebay,
+    SUGGERIMENTI_STILE_TIPO, TIPO_RESPONSABILE_EBAY, Impostazioni, SceltaCategoria,
+    carica_profilo_ebay,
     categorie_cliente, converti_ebay, modelli_cliente, profilo_ebay_predefinito,
     serializza_profilo_ebay,
 )
@@ -132,9 +133,15 @@ def mostra():
                 for campo, label in campi.items():
                     chiave = hashlib.sha256(f"{marca}\0{origine}\0{campo}".encode()).hexdigest()[:20]
                     predefinito = profilo["anagrafiche"][sezione].get(campo, "")
-                    valori[campo] = st.text_input(
-                        f"{etichetta} — {label}", value=predefinito,
-                        key=f"ebay_anagrafica:{chiave}:{firma_profilo}")
+                    if campo == "Responsible Person 1 Type":
+                        valori[campo] = st.selectbox(
+                            f"{etichetta} — {label}", [TIPO_RESPONSABILE_EBAY],
+                            help="Valore GPSR attualmente supportato da eBay.",
+                            key=f"ebay_anagrafica:{chiave}:{firma_profilo}")
+                    else:
+                        valori[campo] = st.text_input(
+                            f"{etichetta} — {label}", value=predefinito,
+                            key=f"ebay_anagrafica:{chiave}:{firma_profilo}")
             anagrafiche[(marca, origine)] = valori
 
     scelte_salvate = dict(profilo["scelte_categoria"])

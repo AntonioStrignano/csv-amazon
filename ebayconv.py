@@ -1,3 +1,4 @@
+TIPO_RESPONSABILE_EBAY = "EUResponsiblePerson"
 """Preparazione dei CSV eBay a partire dalle righe del file cliente."""
 import csv
 import io
@@ -89,7 +90,7 @@ CAMPI_IMPOSTAZIONI = (
 def profilo_ebay_predefinito() -> dict:
     responsabile = {
         "Responsible Person 1": "FOCUS INTERNATIONAL SRL",
-        "Responsible Person 1 Type": "Business",
+        "Responsible Person 1 Type": TIPO_RESPONSABILE_EBAY,
         "Responsible Person 1 AddressLine1": "Via Callano, 161/163",
         "Responsible Person 1 City": "Barletta",
         "Responsible Person 1 PostalCode": "76121",
@@ -165,6 +166,8 @@ def carica_profilo_ebay(dati) -> dict:
             valore = valore.strip()
             if campo.endswith(" Country"):
                 valore = _normalizza_paese_ebay(valore)
+            elif sezione == "responsabile" and campo == "Responsible Person 1 Type":
+                valore = _normalizza_tipo_responsabile_ebay(valore)
             predefinito["anagrafiche"][sezione][campo] = valore
     return predefinito
 
@@ -175,6 +178,14 @@ def _normalizza_paese_ebay(valore: str) -> str:
     if re.fullmatch(r"[a-zA-Z]{2}", valore):
         return valore.upper()
     return valore
+
+
+def _normalizza_tipo_responsabile_ebay(valore: str) -> str:
+    if valore.strip().casefold() in {
+        "business", "company", "eu_responsible_person", "euresponsibleperson",
+    }:
+        return TIPO_RESPONSABILE_EBAY
+    return valore.strip()
 
 
 def serializza_profilo_ebay(profilo: dict) -> bytes:

@@ -101,6 +101,7 @@ class EbayConversionTest(unittest.TestCase):
         parent = dict(zip(rows[1], rows[2]))
         self.assertEqual(parent["C:Paese di origine"], "Cina")
         self.assertEqual(parent["Responsible Person 1 Country"], "IT")
+        self.assertEqual(parent["Responsible Person 1 Type"], "EUResponsiblePerson")
 
     def test_esclude_gruppi_con_errori_senza_perdere_altri(self):
         duplicate = [prodotto(), prodotto("MODEL-RED-40", "MODEL-RED", "Nero", "40")]
@@ -201,8 +202,11 @@ class EbayConversionTest(unittest.TestCase):
     def test_profilo_json_predefinito_round_trip(self):
         profilo = profilo_ebay_predefinito()
         profilo["anagrafiche"]["responsabile"]["Responsible Person 1 Country"] = "Italy"
+        profilo["anagrafiche"]["responsabile"]["Responsible Person 1 Type"] = "Business"
         ricaricato = carica_profilo_ebay(serializza_profilo_ebay(profilo))
         self.assertEqual(ricaricato["anagrafiche"]["responsabile"]["Responsible Person 1 Country"], "IT")
+        self.assertEqual(ricaricato["anagrafiche"]["responsabile"]["Responsible Person 1 Type"],
+                 "EUResponsiblePerson")
         self.assertEqual(carica_profilo_ebay(serializza_profilo_ebay(ricaricato)), ricaricato)
         self.assertEqual(ricaricato["impostazioni"]["luogo"], "Barletta")
         self.assertEqual(ricaricato["impostazioni"]["profilo_spedizione"], "AMAZING SHOES")

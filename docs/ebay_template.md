@@ -70,4 +70,6 @@ Nessuno dei tre CSV ha l'intestazione `P:EAN`. Il secondo template contiene `C:C
 
 Tutti e tre i template includono campi `Manufacturer ...` e `Responsible Person 1 ...`, oltre a `ProductCompliancePolicyID`, politiche regionali e dati di sicurezza. Nel file cliente sono presenti i dati di FOCUS INTERNATIONAL SRL, confermata come importatore/persona responsabile; i produttori variano per fabbrica e non sono identificati. Il convertitore non deve quindi compilare un produttore inventato. L'obbligatorietà effettiva di questi campi va verificata per categoria e account.
 
+La documentazione ufficiale eBay per `Responsible Person 1 Type` ammette attualmente un solo valore: `EUResponsiblePerson`; `Business` non è valido per questo campo GPSR. Il campo `Responsible Person 1 Country` richiede un codice paese ISO a due lettere, per esempio `IT`.
+
 Il file usa `Add`: l'importazione manuale del CSV può creare o pubblicare inserzioni. L'app non effettua upload, non sincronizza le giacenze e non può confermare offline l'accettazione di EAN, immagini, profili o dati di conformità.

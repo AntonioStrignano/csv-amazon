@@ -10,7 +10,7 @@
 | Profilo spedizione | AMAZING SHOES | `ShippingProfileName` |
 | Profilo reso | AMAZING SHOES | `ReturnProfileName` |
 | Profilo pagamento | AMAZING SHOES | `PaymentProfileName` |
-| Persona responsabile/importatore | FOCUS INTERNATIONAL SRL | campi `Responsible Person 1 ...`; `Responsible Person 1 Type=Business` è una precompilazione dedotta da SRL, modificabile e da verificare nel report |
+| Persona responsabile/importatore | FOCUS INTERNATIONAL SRL | campi `Responsible Person 1 ...`; `Responsible Person 1 Type=EUResponsiblePerson`, valore supportato dalla specifica Trading API eBay |
 | Produttore | Fabbriche diverse, non identificate | lasciare vuoti i campi `Manufacturer ...`; non assumere che FOCUS sia il produttore |
 
 Il profilo eBay è un JSON di versione 1, importabile e scaricabile dall'app; non viene salvato in un database. Comprende le impostazioni sopra, le scelte categoria/Stile/Tipo e le anagrafiche inserite. Non contiene credenziali.
@@ -50,7 +50,7 @@ Le prime due categorie riportano nei template `Tipo=Scarpa col tacco`, incongruo
 
 ## JSON portabile
 
-La UI parte dai valori confermati e propone i dati FOCUS come persona responsabile. L'utente può modificare i campi e scaricare il profilo aggiornato da riutilizzare caricandolo in una sessione successiva. I campi produttore partono vuoti. `Responsible Person 1 Type=Business` è un'ipotesi modificabile, non un valore enumerato documentato nel template. Struttura logica del profilo:
+La UI parte dai valori confermati e propone i dati FOCUS come persona responsabile. Il campo tipo usa il valore supportato `EUResponsiblePerson`; i profili JSON legacy con `Business` vengono normalizzati durante il caricamento. L'utente può modificare gli altri campi e scaricare il profilo aggiornato da riutilizzare caricandolo in una sessione successiva. I campi produttore partono vuoti. Struttura logica del profilo:
 
 - `schema_version`: versione dello schema JSON.
 - `impostazioni`: luogo, ID condizione, tempo e tre profili.
