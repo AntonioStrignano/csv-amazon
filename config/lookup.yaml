@@ -69,6 +69,15 @@ colore_mappa:             # color_normalized -> Mappa dei colori Amazon (21 valo
   Multicolore: Multicolore
   Trasparente: Chiaro
 
+paese_origine:            # manufacturing_country -> paese d'origine nel marketplace IT
+  China: Cina
+  Cina: Cina
+  CN: Cina
+  Italy: Italia
+  Italia: Italia
+  IT: Italia
+  _default: ""
+
 chiusura:                 # closure_type -> Tipo di chiusura
   Con Lacci: Stringata
   Con zip: Cerniera

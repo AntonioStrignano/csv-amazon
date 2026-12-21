@@ -346,6 +346,10 @@ class Mapper:
             v = p.get(chiave)
             if v not in (None, "") and campo not in o:
                 o[campo] = str(v)
+        paese_produzione = r.get("manufacturing_country", "").strip()
+        if paese_produzione:
+            o["country_of_origin#1.value"] = self.lookup(
+                "paese_origine", paese_produzione, "country_of_origin#1.value", sku)
         return o
 
     def _riga_parent(self, figli: list, parent_sku: str) -> dict:
@@ -400,7 +404,7 @@ class Mapper:
         st, collo, c = self.d["struttura"], self.d["collo"], self.d["campi"]
         for msg in (
             f"parent per {st['parent_per'].replace('_', ' ')} con tema {st['tema_variazione']}, SKU parent = modello{st.get('suffisso_sku_parent','')}",
-            f"paese di origine = {c.get('paese_origine')}",
+            f"paese di origine dal file cliente quando presente; altrimenti default = {c.get('paese_origine')}",
             f"collo = {collo['lunghezza']}×{collo['larghezza']}×{collo['altezza']} {collo['unita']}, {collo['peso']} {collo['unita_peso']}",
             "descrizione, punti elenco e parole chiave generati da config/testi.yaml",
             f"materiale suola = {c.get('materiale_suola')}, interno = {c.get('materiale_interno')}, "

@@ -50,6 +50,7 @@ COLONNE_EBAY = {
     "CustomLabel", "*Category", "*Title", "Relationship", "RelationshipDetails",
     "*ConditionID", "*C:Marca", "*C:Reparto", "*C:Materiale tomaia", "*C:Stile",
     "*C:Tipo", "*C:Colore", "*C:Numero di scarpa EU", "C:Modello", "PicURL",
+    "C:Paese di origine",
     "*Description", "*Format", "*Duration", "*StartPrice", "*Quantity", "*Location",
     "*DispatchTimeMax", "ShippingProfileName", "ReturnProfileName", "PaymentProfileName",
 }
@@ -93,7 +94,7 @@ def profilo_ebay_predefinito() -> dict:
         "Responsible Person 1 City": "Barletta",
         "Responsible Person 1 PostalCode": "76121",
         "Responsible Person 1 StateOrProvince": "BT",
-        "Responsible Person 1 Country": "Italy",
+        "Responsible Person 1 Country": "IT",
         "Responsible Person 1 Phone": "0883536237",
         "Responsible Person 1 Email": "info@focusinternational.biz",
     }
@@ -161,8 +162,19 @@ def carica_profilo_ebay(dati) -> dict:
             valore = dati_anagrafici.get(campo, predefinito["anagrafiche"][sezione].get(campo, ""))
             if not isinstance(valore, str):
                 raise ValueError(f"Valore anagrafico non valido: {campo} deve essere testo.")
-            predefinito["anagrafiche"][sezione][campo] = valore.strip()
+            valore = valore.strip()
+            if campo.endswith(" Country"):
+                valore = _normalizza_paese_ebay(valore)
+            predefinito["anagrafiche"][sezione][campo] = valore
     return predefinito
+
+
+def _normalizza_paese_ebay(valore: str) -> str:
+    if valore.casefold() in ("italy", "italia"):
+        return "IT"
+    if re.fullmatch(r"[a-zA-Z]{2}", valore):
+        return valore.upper()
+    return valore
 
 
 def serializza_profilo_ebay(profilo: dict) -> bytes:
@@ -230,6 +242,18 @@ def _numero(valore: str, intero: bool = False):
 def _url(valore: str) -> bool:
     u = urlparse(valore)
     return u.scheme in ("http", "https") and bool(u.netloc) and "|" not in valore
+
+
+def _paese_origine_ebay(valore: str) -> str:
+    valore = valore.strip()
+    return {
+        "china": "Cina",
+        "cina": "Cina",
+        "cn": "Cina",
+        "italy": "Italia",
+        "italia": "Italia",
+        "it": "Italia",
+    }.get(valore.casefold(), valore)
 
 
 def _ean(valore: str) -> bool:
@@ -345,10 +369,11 @@ def converti_ebay(cliente: FileCliente, impostazioni: Impostazioni, scelte: dict
         if not modello:
             problemi.append("modello mancante")
         caratteristiche = {(foglia_categoria(r["category"]), r["morphogender"],
-                            r["brand"], r["composition"], r.get("manufacturer_information", ""))
+                            r["brand"], r["composition"], r.get("manufacturer_information", ""),
+                            r.get("manufacturing_country", ""))
                            for r in righe}
         if len(caratteristiche) != 1:
-            problemi.append("categoria, genere, marca, materiale o produttore non sono uniformi")
+            problemi.append("categoria, genere, marca, materiale, produttore o paese di produzione non sono uniformi")
         categoria_cliente = (foglia_categoria(righe[0]["category"]), righe[0]["morphogender"])
         chiave_anagrafica = (righe[0]["brand"], righe[0].get("manufacturer_information", ""))
         anagrafica = anagrafiche.get(chiave_anagrafica, {})
@@ -435,6 +460,9 @@ def converti_ebay(cliente: FileCliente, impostazioni: Impostazioni, scelte: dict
             "ReturnProfileName": impostazioni.profilo_reso,
             "PaymentProfileName": impostazioni.profilo_pagamento,
         }
+        paese_produzione = _paese_origine_ebay(prima.get("manufacturing_country", ""))
+        if paese_produzione:
+            parent["C:Paese di origine"] = paese_produzione
         for campo in (*DATI_PRODUTTORE, *DATI_RESPONSABILE):
             valore = anagrafica.get(campo, "").strip()
             if valore:

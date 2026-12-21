@@ -29,6 +29,7 @@ Il profilo eBay è un JSON di versione 1, importabile e scaricabile dall'app; no
 | `image_url_1…8` | `PicURL` | parent con immagini del primo colore; immagine dei child associata al colore. Reachability delle URL non verificata offline |
 | `selling_price` | `*StartPrice` | prezzo variante |
 | `stock` | `*Quantity` | quantità intera; zero escluso e segnalato |
+| `manufacturing_country` | `C:Paese di origine` | paese di produzione del prodotto (nel workbook aggiornato `China` → `Cina`); resta distinto da `Manufacturer Country` e dal paese `IT` dell'importatore/responsabile |
 | `gtin` | `P:EAN` (provvisorio) | checksum controllato localmente, ma campo non presente nei template originali: non considerarlo verificato finché non arriva il report eBay |
 | Configurazione profilo | `*Location`, `*ConditionID`, `*DispatchTimeMax`, profili | valori confermati in tabella sopra; condizione nuova predefinita a 1000 |
 | FOCUS INTERNATIONAL SRL | `Responsible Person 1 ...` | ragione sociale, indirizzo, CAP, città, provincia, paese, telefono ed email forniti/confermati |

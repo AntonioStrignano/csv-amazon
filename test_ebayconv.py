@@ -17,6 +17,7 @@ HEADERS = [
     "CustomLabel", "*Category", "*Title", "Relationship", "RelationshipDetails",
     "*ConditionID", "*C:Marca", "*C:Reparto", "*C:Materiale tomaia", "*C:Stile",
     "*C:Tipo", "*C:Colore", "*C:Numero di scarpa EU", "C:Modello", "PicURL",
+    "C:Paese di origine",
     "*Description", "*Format", "*Duration", "*StartPrice", "*Quantity", "*Location",
     "*DispatchTimeMax", "ShippingProfileName", "ReturnProfileName", "PaymentProfileName",
 ] + list(DATI_PRODUTTORE) + list(DATI_RESPONSABILE)
@@ -27,6 +28,7 @@ def prodotto(sku="MODEL-BLACK-40", model="MODEL-BLACK", color="Nero", size="40",
         "sku": sku, "gtin": "0123456789012", "model": model, "name": "Nome prodotto",
         "category": "SCARPE > SNEAKERS [1]", "morphogender": "Uomo", "size": size,
         "color": color, "brand": "Marca", "composition": "Sintetico",
+        "manufacturing_country": "China",
         "stock": stock, "selling_price": "54.99", "image_url_1": f"https://example.org/{color}.jpg",
     }
 
@@ -86,6 +88,19 @@ class EbayConversionTest(unittest.TestCase):
         self.assertEqual(data["*C:Numero di scarpa EU"], "40")
         self.assertEqual(data["*Quantity"], "2")
         self.assertEqual(data["Relationship"], "")
+
+    def test_paese_produzione_in_specifica_ebay_senza_sostituire_responsabile(self):
+        profilo = profilo_ebay_predefinito()
+        anagrafica = {("Marca", ""): {
+            **profilo["anagrafiche"]["produttore"],
+            **profilo["anagrafiche"]["responsabile"],
+        }}
+        risultato = converti_ebay(FileCliente([prodotto()], list(CHIAVI_RICHIESTE), {}),
+                                 self.impostazioni, self.scelte, self.directory, anagrafica)
+        rows = self.leggi(risultato.file[2])
+        parent = dict(zip(rows[1], rows[2]))
+        self.assertEqual(parent["C:Paese di origine"], "Cina")
+        self.assertEqual(parent["Responsible Person 1 Country"], "IT")
 
     def test_esclude_gruppi_con_errori_senza_perdere_altri(self):
         duplicate = [prodotto(), prodotto("MODEL-RED-40", "MODEL-RED", "Nero", "40")]
@@ -185,8 +200,10 @@ class EbayConversionTest(unittest.TestCase):
 
     def test_profilo_json_predefinito_round_trip(self):
         profilo = profilo_ebay_predefinito()
+        profilo["anagrafiche"]["responsabile"]["Responsible Person 1 Country"] = "Italy"
         ricaricato = carica_profilo_ebay(serializza_profilo_ebay(profilo))
-        self.assertEqual(ricaricato, profilo)
+        self.assertEqual(ricaricato["anagrafiche"]["responsabile"]["Responsible Person 1 Country"], "IT")
+        self.assertEqual(carica_profilo_ebay(serializza_profilo_ebay(ricaricato)), ricaricato)
         self.assertEqual(ricaricato["impostazioni"]["luogo"], "Barletta")
         self.assertEqual(ricaricato["impostazioni"]["profilo_spedizione"], "AMAZING SHOES")
         self.assertEqual(ricaricato["anagrafiche"]["responsabile"]["Responsible Person 1"],

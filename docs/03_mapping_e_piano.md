@@ -87,7 +87,7 @@ Legenda origine: **C** = colonna cliente · **D** = default/config · **G** = ge
 ### Conformità e sicurezza
 | Col | Campo | Origine | Regola | P/C |
 |---|---|---|---|---|
-| HL | `country_of_origin` | D | `Cina` (**da confermare**) | P,C |
+| HL | `country_of_origin` | C `manufacturing_country` / D | Paese di produzione del cliente (es. `China` → `Cina`); se assente usa il default `Cina` | P,C |
 | HM | `batteries_required` | D | `No` | P,C |
 | JN | `dsa_responsible_party_address` | C `manufacturer_information` | estrarre email con regex | P,C |
 | KO | `gpsr_manufacturer_email` | C `manufacturer_information` | idem | P,C |
