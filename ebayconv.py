@@ -105,9 +105,9 @@ def profilo_ebay_predefinito() -> dict:
             "luogo": "Barletta",
             "condition_id": "1000",
             "tempo_spedizione": "2",
-            "profilo_spedizione": "amazingshoes",
-            "profilo_reso": "amazingshoes",
-            "profilo_pagamento": "amazingshoes",
+            "profilo_spedizione": "Tariffa fissa:Altro corriere(EUR 5,00)/Tariff",
+            "profilo_reso": "Restituzione accettata,Acquirente,14 giorni",
+            "profilo_pagamento": "eBay Payments:Immediate pay",
         },
         "scelte_categoria": {
             f"{categoria}|{genere}": {

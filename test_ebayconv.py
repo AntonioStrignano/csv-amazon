@@ -212,20 +212,35 @@ class EbayConversionTest(unittest.TestCase):
                  "EUResponsiblePerson")
         self.assertEqual(carica_profilo_ebay(serializza_profilo_ebay(ricaricato)), ricaricato)
         self.assertEqual(ricaricato["impostazioni"]["luogo"], "Barletta")
-        for campo in ("profilo_spedizione", "profilo_reso", "profilo_pagamento"):
-            self.assertEqual(ricaricato["impostazioni"][campo], "amazingshoes")
+        self.assertEqual(ricaricato["impostazioni"]["profilo_spedizione"],
+                         "Tariffa fissa:Altro corriere(EUR 5,00)/Tariff")
+        self.assertEqual(ricaricato["impostazioni"]["profilo_reso"],
+                         "Restituzione accettata,Acquirente,14 giorni")
+        self.assertEqual(ricaricato["impostazioni"]["profilo_pagamento"],
+                         "eBay Payments:Immediate pay")
         self.assertEqual(ricaricato["anagrafiche"]["responsabile"]["Responsible Person 1"],
                          "FOCUS INTERNATIONAL SRL")
         self.assertEqual(ricaricato["anagrafiche"]["produttore"]["Manufacturer Name"], "")
 
     def test_profilo_json_conserva_nomi_regole_personalizzati(self):
         profilo = profilo_ebay_predefinito()
-        nomi = {"profilo_spedizione": "Spedizione standard", "profilo_reso": "Resi 14 giorni",
+        nomi = {"profilo_spedizione": "amazingshoes", "profilo_reso": "Resi 14 giorni",
                 "profilo_pagamento": "eBay Payments:Immediate pay"}
         profilo["impostazioni"].update(nomi)
         ricaricato = carica_profilo_ebay(serializza_profilo_ebay(profilo))
         for campo, valore in nomi.items():
             self.assertEqual(ricaricato["impostazioni"][campo], valore)
+
+    def test_regole_predefinite_nel_csv(self):
+        impostazioni = Impostazioni(**profilo_ebay_predefinito()["impostazioni"])
+        risultato = self.converti([prodotto(), prodotto("MODEL-RED-41", "MODEL-RED", "Rosso", "41")],
+                                  impostazioni=impostazioni)
+        self.assertEqual(risultato.errori, [])
+        rows = self.leggi(risultato.file[2])
+        parent = dict(zip(rows[1], rows[2]))
+        self.assertEqual(parent["ShippingProfileName"], "Tariffa fissa:Altro corriere(EUR 5,00)/Tariff")
+        self.assertEqual(parent["ReturnProfileName"], "Restituzione accettata,Acquirente,14 giorni")
+        self.assertEqual(parent["PaymentProfileName"], "eBay Payments:Immediate pay")
 
     def test_profilo_json_rifiuta_versione_non_supportata(self):
         with self.assertRaisesRegex(ValueError, "Versione profilo"):
